@@ -1,0 +1,35 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Testing & Linters
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Node / Tailwind
+node_modules/
+
+# Django
+staticfiles/
+media/
+*.sqlite3
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

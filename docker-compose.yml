@@ -6,6 +6,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-mindovent}
       POSTGRES_USER: ${POSTGRES_USER:-mindovent}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mindovent}
+      TZ: ${TIME_ZONE:-Asia/Jakarta}
     ports:
       - "5432:5432"
     volumes:
@@ -26,6 +27,8 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.local}
       DATABASE_URL: postgres://${POSTGRES_USER:-mindovent}:${POSTGRES_PASSWORD:-mindovent}@db:5432/${POSTGRES_DB:-mindovent}
+      TZ: ${TIME_ZONE:-Asia/Jakarta}
+      TIME_ZONE: ${TIME_ZONE:-Asia/Jakarta}
     ports:
       - "8000:8000"
     depends_on:

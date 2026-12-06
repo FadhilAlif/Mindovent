@@ -87,7 +87,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "en-us"
-TIME_ZONE = "UTC"
+TIME_ZONE = env("TIME_ZONE", default="Asia/Jakarta")
 USE_I18N = True
 USE_TZ = True
 
@@ -139,6 +139,11 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "EventStatusEnum": "apps.events.models.EventStatus.choices",
+        "EventInitialStatusEnum": [("DRAFT", "Draft"), ("PUBLISHED", "Published")],
+        "RegistrationStatusEnum": "apps.registrations.models.RegistrationStatus.choices",
+    },
 }
 
 LOG_LEVEL = env("LOG_LEVEL", default="INFO")

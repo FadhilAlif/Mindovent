@@ -56,3 +56,6 @@ class IsEventOwnerOrAdmin(BasePermission):
             return True
         event = getattr(obj, "event", obj)
         return getattr(event, "owner_id", None) == user.id
+
+
+IsSpeakerOwnerOrAdmin = IsOwnerOrAdmin

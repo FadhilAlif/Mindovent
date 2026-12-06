@@ -1,0 +1,14 @@
+<div class="card p-10 text-center">
+  <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-tealbrand-50 text-tealbrand-600">
+    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+    </svg>
+  </div>
+  <h3 class="mt-4 text-base font-semibold text-slate-900">{{ title|default:"Nothing found" }}</h3>
+  <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">{{ message|default:"Try adjusting your filters or create a new entry." }}</p>
+  {% if cta_url and cta_label %}
+    <div class="mt-5">
+      <a href="{{ cta_url }}" class="btn-primary btn-sm">{{ cta_label }}</a>
+    </div>
+  {% endif %}
+</div>

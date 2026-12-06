@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up — Mindovent{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-lg py-4">
+  <div class="card">
+    <div class="card-header">
+      <h1 class="text-xl font-bold text-slate-900">Create your Mindovent account</h1>
+      <p class="mt-1 text-sm text-slate-500">Join technical conferences as an Attendee or host your own as an Organizer.</p>
+    </div>
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+          {{ form.non_field_errors|join:", " }}
+        </div>
+      {% endif %}
+
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label for="{{ form.full_name.id_for_label }}" class="label-field">Full Name *</label>
+            {{ form.full_name }}
+            {% for error in form.full_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="{{ form.email.id_for_label }}" class="label-field">Email Address *</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+
+          <div>
+            <label for="{{ form.password.id_for_label }}" class="label-field">Password *</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+
+          <div>
+            <label for="{{ form.role.id_for_label }}" class="label-field">Account Role *</label>
+            {{ form.role }}
+            {% for error in form.role.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="{{ form.organization.id_for_label }}" class="label-field">Organization</label>
+            {{ form.organization }}
+            {% for error in form.organization.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="{{ form.bio.id_for_label }}" class="label-field">Bio</label>
+            {{ form.bio }}
+            {% for error in form.bio.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary w-full">Create Account</button>
+      </form>
+
+      <p class="mt-5 text-center text-xs text-slate-500">
+        Already have an account?
+        <a href="{% url 'web:login' %}" class="font-semibold text-tealbrand-600 hover:text-tealbrand-700">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

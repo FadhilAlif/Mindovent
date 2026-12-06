@@ -1,0 +1,15 @@
+{% if status == 'PUBLISHED' %}
+  <span class="badge badge-published">Published</span>
+{% elif status == 'DRAFT' %}
+  <span class="badge badge-draft">Draft</span>
+{% elif status == 'CANCELLED' %}
+  <span class="badge badge-cancelled">Cancelled</span>
+{% elif status == 'COMPLETED' %}
+  <span class="badge badge-completed">Completed</span>
+{% elif status == 'REGISTERED' %}
+  <span class="badge badge-registered">Registered</span>
+{% elif status == 'CHECKED_IN' %}
+  <span class="badge badge-checked-in">Checked In</span>
+{% else %}
+  <span class="badge badge-completed">{{ status }}</span>
+{% endif %}

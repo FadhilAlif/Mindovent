@@ -1,0 +1,24 @@
+<!-- Reusable Confirmation Modal (MOD-01 / MOD-02) -->
+<div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+  <div class="card w-full max-w-md overflow-hidden shadow-xl">
+    <div class="card-header flex items-center justify-between">
+      <h3 id="confirm-modal-title" class="text-base font-semibold text-slate-900">Confirm Action</h3>
+      <button type="button" data-confirm-modal-close class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="Close">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="card-body space-y-3">
+      <p id="confirm-modal-message" class="text-sm text-slate-600">Are you sure you want to proceed?</p>
+      <div id="confirm-modal-target" class="hidden rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs font-semibold text-slate-800"></div>
+    </div>
+    <div class="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/70 px-6 py-3.5">
+      <button type="button" data-confirm-modal-close class="btn-secondary btn-sm">Cancel</button>
+      <form id="confirm-modal-form" method="post" action="#" class="inline">
+        {% csrf_token %}
+        <button id="confirm-modal-submit" type="submit" class="btn-danger btn-sm">Confirm</button>
+      </form>
+    </div>
+  </div>
+</div>

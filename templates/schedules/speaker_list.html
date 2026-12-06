@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Speaker Directory — Mindovent{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <a href="{% url 'web:dashboard' %}" class="text-xs font-semibold text-tealbrand-600 hover:text-tealbrand-700">&larr; Back to Console</a>
+    <h1 class="mt-1 text-2xl font-bold text-slate-900">Speaker Directory</h1>
+    <p class="mt-1 text-sm text-slate-500">Create reusable speaker profiles to assign across conference sessions.</p>
+  </div>
+</div>
+
+<div class="grid gap-8 lg:grid-cols-3">
+  <section class="card p-6 lg:col-span-1 h-fit">
+    <h2 class="text-base font-bold text-slate-900">Add Speaker</h2>
+    <form method="post" class="mt-4 space-y-3.5">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <p class="field-error">{{ form.non_field_errors|join:", " }}</p>
+      {% endif %}
+      <div>
+        <label for="{{ form.name.id_for_label }}" class="label-field">Name *</label>
+        {{ form.name }}
+        {% for error in form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div>
+        <label for="{{ form.email.id_for_label }}" class="label-field">Email *</label>
+        {{ form.email }}
+        {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div>
+        <label for="{{ form.title.id_for_label }}" class="label-field">Job Title</label>
+        {{ form.title }}
+      </div>
+      <div>
+        <label for="{{ form.organization.id_for_label }}" class="label-field">Organization</label>
+        {{ form.organization }}
+      </div>
+      <div>
+        <label for="{{ form.linkedin_url.id_for_label }}" class="label-field">LinkedIn URL</label>
+        {{ form.linkedin_url }}
+      </div>
+      <div>
+        <label for="{{ form.bio.id_for_label }}" class="label-field">Bio</label>
+        {{ form.bio }}
+      </div>
+      <button type="submit" class="btn-primary w-full">+ Add Speaker</button>
+    </form>
+  </section>
+
+  <section class="lg:col-span-2 space-y-3">
+    {% for speaker in speakers %}
+      <div class="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">{{ speaker.name }}</h3>
+          <p class="text-xs font-medium text-tealbrand-700">
+            {{ speaker.title }}{% if speaker.title and speaker.organization %} &middot; {% endif %}{{ speaker.organization }}
+          </p>
+          <p class="mt-1 text-xs text-slate-500">{{ speaker.email }}</p>
+          {% if speaker.bio %}
+            <p class="mt-2 text-xs text-slate-600 line-clamp-2">{{ speaker.bio }}</p>
+          {% endif %}
+        </div>
+        {% if speaker.owner_id == user.id or user.role == 'ADMIN' or user.is_superuser %}
+          <div class="flex shrink-0 items-center gap-2">
+            <a href="{% url 'web:speaker_edit' speaker.id %}" class="btn-secondary btn-sm">Edit</a>
+            <form method="post" action="{% url 'web:speaker_delete' speaker.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn-secondary btn-sm text-rose-600 hover:bg-rose-50">Delete</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    {% empty %}
+      {% include "partials/_empty_state.html" with title="No speakers yet" message="Add your first speaker using the form on the left." %}
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

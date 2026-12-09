@@ -42,6 +42,13 @@ class TestPublicCatalogAndAuthWebViews:
         html = resp.content.decode("utf-8")
         assert "Django Nusantara Conf" in html
         assert "Secret Draft Event" not in html
+        for hidden_link in ("API Docs", "Swagger UI", "ReDoc", "System Health"):
+            assert hidden_link not in html
+        assert "images/mindo-favicon.svg" in html
+
+        favicon_resp = client.get("/favicon.ico")
+        assert favicon_resp.status_code == 302
+        assert favicon_resp.headers["Location"] == "/static/images/mindo-favicon.svg"
 
         # Search filter works
         filtered = client.get(f"{reverse('web:event_list')}?search=Nusantara&city=Jakarta")

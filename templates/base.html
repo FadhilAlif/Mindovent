@@ -5,6 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}Mindovent — Mindo Technical Event &amp; Conference Platform{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/mindo-favicon.svg' %}" />
+  <link rel="shortcut icon" type="image/svg+xml" href="{% static 'images/mindo-favicon.svg' %}" />
   <link rel="stylesheet" href="{% static 'css/output.css' %}" />
 </head>
 <body class="min-h-screen flex flex-col bg-[#F8FAFB] text-slate-900 antialiased">
@@ -12,19 +14,8 @@
     <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
       <div class="flex items-center gap-8">
         <a href="{% url 'web:event_list' %}" class="flex items-center gap-2.5 group">
-          <!-- Mindo Brand Mark (Orange Sun-Ring + Teal Radiating Dots) -->
-          <svg class="h-8 w-8 shrink-0" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <circle cx="19" cy="20" r="10.5" stroke="#E67617" stroke-width="4.2" />
-            <circle cx="9.5" cy="10.5" r="2.6" fill="#E67617" />
-            <circle cx="17" cy="4.5" r="2" fill="#3E8E97" />
-            <circle cx="25.5" cy="6.2" r="2" fill="#3E8E97" />
-            <circle cx="32.5" cy="12" r="2.2" fill="#3E8E97" />
-            <circle cx="34.5" cy="21" r="2.4" fill="#3E8E97" />
-            <circle cx="29" cy="31" r="2.6" fill="#3E8E97" />
-            <circle cx="18" cy="34.5" r="2.6" fill="#3E8E97" />
-            <circle cx="8" cy="30" r="2.6" fill="#3E8E97" />
-            <circle cx="4.5" cy="20" r="2.4" fill="#3E8E97" />
-          </svg>
+          <!-- Mindo Brand Mark -->
+          <img src="{% static 'images/mindo-favicon.svg' %}" alt="Mindovent" class="h-8 w-8 shrink-0" />
           <span class="text-xl font-bold tracking-tight">
             <span class="text-mindo-500">mind</span><span class="text-tealbrand-500">ovent</span>
           </span>
@@ -41,7 +32,6 @@
               <a href="{% url 'web:speaker_list' %}" class="btn-ghost">Speakers</a>
             {% endif %}
           {% endif %}
-          <a href="{% url 'swagger-ui' %}" target="_blank" rel="noopener" class="btn-ghost">API Docs</a>
         </div>
       </div>
 
@@ -109,11 +99,7 @@
   <footer class="border-t border-slate-200 bg-white py-6">
     <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
       <p><span class="font-semibold text-mindo-600">mind</span><span class="font-semibold text-tealbrand-600">ovent</span> &mdash; Technical Event &amp; Conference Management Platform</p>
-      <div class="flex items-center gap-4">
-        <a href="{% url 'swagger-ui' %}" class="hover:text-tealbrand-600">Swagger UI</a>
-        <a href="{% url 'redoc' %}" class="hover:text-tealbrand-600">ReDoc</a>
-        <a href="{% url 'api-health' %}" class="hover:text-tealbrand-600">System Health</a>
-      </div>
+      <p>&copy; {% now "Y" %} Mindo</p>
     </div>
   </footer>
 

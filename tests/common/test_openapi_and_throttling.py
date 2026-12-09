@@ -30,7 +30,11 @@ class TestOpenAPIAndThrottling:
             assert path in schema_text
 
         assert api_client.get("/api/docs/").status_code == 200
-        assert api_client.get("/api/redoc/").status_code == 200
+        redoc_resp = api_client.get("/api/redoc/")
+        assert redoc_resp.status_code == 200
+        redoc_html = redoc_resp.content.decode("utf-8")
+        assert "redoc@2.5.4/bundles/redoc.standalone.js" in redoc_html
+        assert "redoc@latest" not in redoc_html
 
     def test_general_api_anon_and_user_throttling_429(
         self, api_client, auth_client, attendee_user, monkeypatch

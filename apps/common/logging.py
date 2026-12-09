@@ -3,7 +3,10 @@
 import json
 import logging
 from contextvars import ContextVar
-from datetime import UTC, datetime
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+APP_TZ = ZoneInfo("Asia/Jakarta")
 
 request_id_ctx: ContextVar[str] = ContextVar("request_id", default="-")
 
@@ -24,7 +27,7 @@ class JsonFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, object] = {
-            "timestamp": datetime.fromtimestamp(record.created, tz=UTC).isoformat(),
+            "timestamp": datetime.fromtimestamp(record.created, tz=APP_TZ).isoformat(),
             "level": record.levelname,
             "logger": record.name,
             "request_id": getattr(record, "request_id", request_id_ctx.get()),

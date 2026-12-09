@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Login — Mindovent{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-md py-6">
+  <div class="card">
+    <div class="card-header text-center">
+      <h1 class="text-xl font-bold text-slate-900">Sign in to Mindovent</h1>
+      <p class="mt-1 text-sm text-slate-500">Access your tickets or organizer console.</p>
+    </div>
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+          {{ form.non_field_errors|join:", " }}
+        </div>
+      {% endif %}
+
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+
+        <div>
+          <label for="{{ form.email.id_for_label }}" class="label-field">Email Address</label>
+          {{ form.email }}
+          {% for error in form.email.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <div>
+          <label for="{{ form.password.id_for_label }}" class="label-field">Password</label>
+          {{ form.password }}
+          {% for error in form.password.errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn-primary w-full">Sign In</button>
+      </form>
+
+      <p class="mt-5 text-center text-xs text-slate-500">
+        Don&apos;t have an account?
+        <a href="{% url 'web:register' %}" class="font-semibold text-tealbrand-600 hover:text-tealbrand-700">Create one</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

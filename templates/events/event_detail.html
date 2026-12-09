@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.title }} — Mindovent{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <a href="{% url 'web:event_list' %}" class="btn-ghost text-xs">&larr; Back to Events</a>
+  {% if is_owner or user.role == 'ADMIN' or user.is_superuser %}
+    <div class="flex items-center gap-2">
+      <a href="{% url 'web:schedule_manager' event.id %}" class="btn-secondary btn-sm">Manage Schedule</a>
+      <a href="{% url 'web:attendee_roster' event.id %}" class="btn-secondary btn-sm">Attendee Roster</a>
+    </div>
+  {% endif %}
+</div>
+
+<div class="grid gap-8 lg:grid-cols-3">
+  <!-- Left Column: Metadata & Multi-Track Agenda -->
+  <div class="space-y-6 lg:col-span-2">
+    <section class="card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center gap-2">
+        {% include "partials/_status_badge.html" with status=event.status %}
+        {% if event.is_online %}
+          <span class="badge bg-tealbrand-50 text-tealbrand-700">Online Event</span>
+        {% else %}
+          <span class="badge bg-slate-100 text-slate-700">In-Person</span>
+        {% endif %}
+      </div>
+
+      <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ event.title }}</h1>
+      <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-600">{{ event.description }}</p>
+
+      <dl class="mt-6 grid gap-4 border-t border-slate-100 pt-5 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Schedule Window</dt>
+          <dd class="mt-1 font-medium text-slate-900 tabular-nums">
+            {{ event.start_date|date:"M d, Y H:i" }} &ndash; {{ event.end_date|date:"M d, Y H:i" }} WIB
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Organizer</dt>
+          <dd class="mt-1 font-medium text-slate-900">
+            {{ event.owner.full_name }}{% if event.owner.organization %} ({{ event.owner.organization }}){% endif %}
+          </dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Venue / Access</dt>
+          <dd class="mt-1 text-slate-800">
+            {% if event.is_online %}
+              <a href="{{ event.online_url }}" target="_blank" rel="noopener" class="font-medium text-tealbrand-600 underline hover:text-tealbrand-700">
+                {{ event.online_url }}
+              </a>
+            {% else %}
+              <span class="font-semibold">{{ event.venue_name }}</span>
+              {% if event.venue_city %}&middot; {{ event.venue_city }}{% endif %}
+              <p class="text-xs text-slate-500">{{ event.venue_address }}</p>
+            {% endif %}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Multi-Track Schedule Agenda -->
+    <section class="card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-bold text-slate-900">Conference Agenda</h2>
+        <span class="text-xs text-slate-500 tabular-nums">{{ sessions|length }} session{{ sessions|length|pluralize }}</span>
+      </div>
+
+      <!-- Track Filter Pills -->
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a href="{% url 'web:event_detail' event.id %}" class="badge {% if not selected_track %}bg-slate-900 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">
+          All Tracks
+        </a>
+        <a href="?track=plenary" class="badge {% if selected_track == 'plenary' %}bg-mindo-500 text-white{% else %}bg-mindo-50 text-mindo-700 hover:bg-mindo-100{% endif %}">
+          Plenary
+        </a>
+        {% for track in tracks %}
+          <a href="?track={{ track.id }}" class="badge {% if selected_track == track.id|stringformat:'s' %}bg-tealbrand-600 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %}">
+            <span class="h-2 w-2 rounded-full" style="background-color: {{ track.color_code }};"></span>
+            {{ track.name }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <div class="mt-6 space-y-4">
+        {% for session in sessions %}
+          <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs font-semibold text-slate-700 tabular-nums">
+                  {{ session.start_time|date:"M d · H:i" }} &ndash; {{ session.end_time|date:"H:i" }} WIB
+                </span>
+                <span class="badge bg-white text-slate-700 ring-1 ring-inset ring-slate-200">{{ session.session_type }}</span>
+                {% if session.track %}
+                  <span class="badge bg-white text-slate-800 ring-1 ring-inset ring-slate-200">
+                    <span class="h-2 w-2 rounded-full" style="background-color: {{ session.track.color_code }};"></span>
+                    {{ session.track.name }}
+                  </span>
+                {% else %}
+                  <span class="badge bg-mindo-50 text-mindo-700">Plenary</span>
+                {% endif %}
+              </div>
+              {% if session.room_name %}
+                <span class="text-xs text-slate-500">Room: {{ session.room_name }}</span>
+              {% elif session.track and session.track.room_name %}
+                <span class="text-xs text-slate-500">Room: {{ session.track.room_name }}</span>
+              {% endif %}
+            </div>
+
+            <h3 class="mt-2 text-base font-semibold text-slate-900">{{ session.title }}</h3>
+            {% if session.description %}
+              <p class="mt-1 text-sm text-slate-600">{{ session.description }}</p>
+            {% endif %}
+
+            {% if session.speakers.all %}
+              <div class="mt-3 flex flex-wrap gap-2">
+                {% for speaker in session.speakers.all %}
+                  <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
+                    <span class="h-1.5 w-1.5 rounded-full bg-tealbrand-500"></span>
+                    {{ speaker.name }}{% if speaker.organization %} &middot; {{ speaker.organization }}{% endif %}
+                  </span>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% empty %}
+          <p class="rounded-xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">
+            No sessions scheduled in this view yet.
+          </p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <!-- Right Column: Sticky Registration Card -->
+  <aside class="lg:col-span-1">
+    <div class="card sticky top-24 p-6">
+      <h2 class="text-base font-bold text-slate-900">Event Registration</h2>
+
+      <div class="mt-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-600 tabular-nums">
+          <span>{{ event.registered_count }} / {{ event.capacity }} seats filled</span>
+          <span class="font-semibold text-tealbrand-700">{{ event.available_seats }} remaining</span>
+        </div>
+        <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div class="h-full rounded-full bg-mindo-500 transition-all" style="width: {{ capacity_pct }}%;"></div>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        {% if active_registration %}
+          <div class="rounded-xl border border-tealbrand-200 bg-tealbrand-50 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wide text-tealbrand-700">You&apos;re Registered</p>
+            <p class="mt-1 font-mono text-lg font-bold text-slate-900">{{ active_registration.ticket_code }}</p>
+            <div class="mt-2">{% include "partials/_status_badge.html" with status=active_registration.status %}</div>
+            <div class="mt-4 flex flex-col gap-2">
+              <a href="{% url 'web:my_tickets' %}" class="btn-teal btn-sm w-full">View My Tickets</a>
+              {% if active_registration.status == 'REGISTERED' %}
+                <button
+                  type="button"
+                  data-confirm-modal
+                  data-modal-title="Cancel Registration"
+                  data-modal-message="Cancel your ticket for this event? Your seat will be released immediately."
+                  data-modal-target="{{ event.title }} ({{ active_registration.ticket_code }})"
+                  data-modal-action="{% url 'web:cancel_ticket' active_registration.id %}"
+                  data-modal-confirm-text="Yes, Cancel Ticket"
+                  class="btn-secondary btn-sm w-full text-rose-600 hover:bg-rose-50"
+                >
+                  Cancel Registration
+                </button>
+              {% endif %}
+            </div>
+          </div>
+        {% elif is_owner %}
+          <p class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+            You are the owner of this event. Use the Organizer Console to manage schedules and attendees.
+          </p>
+        {% elif not is_open %}
+          <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-800">
+            Registration is currently closed for this event.
+          </p>
+        {% elif event.is_full %}
+          <button type="button" disabled class="btn-secondary w-full">Event Capacity Full</button>
+        {% elif user.is_authenticated %}
+          <form method="post" action="{% url 'web:register_event' event.id %}" class="space-y-3">
+            {% csrf_token %}
+            <div>
+              <label for="{{ note_form.notes.id_for_label }}" class="label-field">Attendee Notes</label>
+              {{ note_form.notes }}
+            </div>
+            <button type="submit" class="btn-primary w-full">Register Now</button>
+          </form>
+        {% else %}
+          <a href="{% url 'web:login' %}?next={{ request.path|urlencode }}" class="btn-primary w-full">
+            Sign in to Register
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

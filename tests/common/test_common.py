@@ -4,6 +4,7 @@ import json
 import logging
 from unittest.mock import MagicMock, patch
 
+import pytest
 from django.db import OperationalError
 from django.test import RequestFactory
 from rest_framework.exceptions import Throttled, ValidationError
@@ -143,6 +144,7 @@ class TestHealthAndHomeViews:
         assert response.status_code == 503
         assert response.json() == {"status": "unhealthy", "database": "error"}
 
+    @pytest.mark.django_db
     def test_home_page_renders_tailwind_layout(self, client):
         response = client.get("/")
         assert response.status_code == 200
